@@ -22,7 +22,58 @@
 
 Freefall is a voice and screen agent for Mac, Windows and Linux (Windows and Linux in preview) that works with any model: OpenAI, Anthropic, Google Gemini, OpenRouter or a model running on your own machine. It streams your screen and your voice, starts acting while you are still talking, and hands quick judgments to a fast decision model so the big model only plans.
 
+## Magpie setup (macOS)
+
+This fork adds **Settings → Models → Compatible APIs** for Magpie and other OpenAI- or Anthropic-compatible gateways. Build this fork from source to get the new settings. The upstream DMG and installer below install the original app.
+
+### 配置 Magpie
+
+**1. 安装本 Fork。** 如果已经能看到 **Compatible APIs**，直接从第 2 步开始。首次构建需要 Apple 芯片、macOS 14 或更高版本、Xcode Command Line Tools，以及 Python 3.11+ 或 [uv](https://docs.astral.sh/uv/)。
+
+```bash
+git clone https://github.com/zhanghui026/freefall.git
+cd freefall
+make app
+open app/build/Freefall.app
+```
+
+如果已有其他版本的 Freefall 在运行，请先退出。首次启动时可以选 **Demo** 完成引导，再进入设置配置 Magpie。
+
+**2. 启动 Magpie。** 确认网关已运行，并已连接至少一个支持图片输入的模型。以下示例使用本机地址。实际端口、密钥和可用模型以你的 Magpie 配置为准。
+
+**3. 打开 Freefall → Settings → Models → Compatible APIs，点击 New。**
+
+| 字段 | 示例或填写方式 |
+| --- | --- |
+| Name | `Magpie`，多个配置请使用不同名称 |
+| API format | `OpenAI · Chat Completions` |
+| Base URL | `http://127.0.0.1:3425/v1`，保留 `/v1`，无需追加 `/chat/completions` 等路径 |
+| API key | 填写 Magpie 网关的访问密钥。密钥保存在 macOS 钥匙串，修改地址后需重新输入 |
+| Model ID | 点击 **Fetch models → Choose**，或手动输入带路由前缀的完整模型 ID |
+
+按网关支持的协议选择对应格式。以下模型 ID 仅供参考。
+
+| API format | Model ID 示例 | Freefall 自动追加的路径 |
+| --- | --- | --- |
+| OpenAI · Chat Completions | `auto/gpt-6.3-astra` | `/chat/completions` |
+| OpenAI · Responses | `codex/gpt-6.3-astra` | `/responses` |
+| Anthropic · Messages | `auto/claude-opus-5-5` | `/messages` |
+
+**4. 点击 Test connection，再点击 Save & use。** 连接测试只发送简短文本。切换已保存的配置时，也要点击 **Save & use** 才会生效。首次使用新地址或模型时，请核对 Freefall 显示的数据接收方。
+
+**5. 验证屏幕识别。** 在 **Settings → Privacy** 选择 **Private mode: one app**，指定一个已打开的测试应用。按 **⇧⌘Space** 打开命令框，选择 **Dry-run**，让模型指出窗口中的一个按钮。确认识别正确后再切换到 **Background**。需要操作真实鼠标和键盘时，在 **Settings → Safety** 开启 **Allow Drive mode**，再选择 **Drive**。连按两次 Esc 可停止。
+
+> **隐私提醒**：Magpie 在本机监听时，仍可能把截图和应用文本转发给上游模型。远程网关请使用 HTTPS。不要把密钥写入 README 或提交到 Git。
+
+**排查连接问题**
+
+- **Fetch models** 没有结果时，检查 Magpie 地址和密钥。网关未提供 `/models` 时可手填 Model ID。
+- **Test connection** 成功但无法操作桌面时，检查模型是否支持图片输入，并确认 macOS 已向当前版本的 Freefall 授予屏幕录制和辅助功能权限。
+- 切换模式后出现 **Not connected** 时，发送一条新的文字指令可触发重连。如果仍未恢复，退出并重新打开 Freefall。**Brain** 栏的 WebSocket 地址用于连接 Freefall 后台，Magpie 的 HTTP 地址应填在 **Compatible APIs → Base URL**。
+
 ## Install
+
+> For Magpie, follow [Magpie setup (macOS)](#magpie-setup-macos) above. The following instructions are for upstream Freefall.
 
 Version 0.3.0 (17 Dec 2026) ships for Mac, Windows and Linux. Mac: macOS 14 or later on Apple silicon; Intel Macs are not supported ([see below](#intel-mac)). Windows and Linux are in preview: a Windows MSI (not signed yet) and a Linux AppImage are on the [releases page](https://github.com/walidboulanouar/freefall/releases/latest).
 

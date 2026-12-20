@@ -123,6 +123,7 @@ def _key_vendor(spec: str) -> str | None:
         "off",  # push to talk turned off (audio/stt.py OffSTT)
         "nemotron",
         "ollama",
+        "router",
         "lmstudio",
         "vllm",
         "openai-compatible",
@@ -399,6 +400,7 @@ APP_PROVIDERS = {
     "vercel": "vercel",
     "vercel ai gateway": "vercel",
     "local": "ollama",
+    "router": "router",
     "demo": "fake",
 }
 # Set by Freefall.app on the brain it starts: the key env var names it supplied

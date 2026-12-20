@@ -21,7 +21,7 @@ struct SettingsView: View {
     }
 
     @ObservedObject var state: AppState
-    @ViewState var pane: Pane? = .general
+    @ViewState var pane: Pane? = CommandLine.arguments.contains("--models") ? .models : .general
     @StateObject var mic = MicrophonePermission()
     @StateObject var appNotes = AppNotesModel()
     @ViewState var reportNote: String?
@@ -175,12 +175,13 @@ struct SettingsView: View {
                 HStack {
                     Picker("", selection: Binding(get: { state.provider }, set: { name in
                         state.provider = name
-                        state.model = ModelChoice.preselectedModel(provider: name)
+                        state.model = name == "Router" ? RouterProfile.active(state.defaults)?.model ?? "" : ModelChoice.preselectedModel(provider: name)
                         state.brainSettingsChanged()
                     })) {
-                        ForEach(BrainLaunch.providers, id: \.name) { Text($0.name).tag($0.name) }
+                        ForEach(BrainLaunch.providers.filter { $0.vendor != "router" || RouterProfile.active(state.defaults) != nil }, id: \.name) { Text($0.name).tag($0.name) }
                     }.labelsHidden().frame(width: 110)
                     TextField("", text: $state.model).font(T.mono).textFieldStyle(.roundedBorder).frame(width: 130)
+                        .disabled(state.provider == "Router")
                         .onSubmit { state.brainSettingsChanged() }
                 }
             }
@@ -209,6 +210,7 @@ struct SettingsView: View {
 
     var models: some View {
         Form {
+            RouterForm(state: state)
             brainSection
             Section(header: FormHeader("API keys")) {
                 Picker("Key", selection: $keyAccount) {

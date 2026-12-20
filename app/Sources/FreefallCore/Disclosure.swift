@@ -8,6 +8,7 @@ public enum Disclosure {
     /// nothing leaves the Mac (a local model, the scripted Demo).
     public static func company(vendor: String) -> String? {
         switch vendor.lowercased() {
+        case "router": return "your router and its upstream providers"
         case "openrouter": return "OpenRouter"
         case "openai", "openai-responses", "openai-realtime", "realtime": return "OpenAI"
         case "openai-decisions", "decisions": return "OpenAI"  // the safety check's Decisions API
